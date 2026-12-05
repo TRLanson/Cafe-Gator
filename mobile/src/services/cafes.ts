@@ -1,0 +1,38 @@
+import { supabase } from '../lib/supabase';
+import { Cafe } from '../types/cafe';
+
+export async function fetchCafes(): Promise<Cafe[]> {
+  const { data, error } = await supabase
+    .from('cafes')
+    .select('id, google_place_id, name, latitude, longitude')
+    .order('name');
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    googlePlaceId: row.google_place_id,
+    name: row.name,
+    latitude: row.latitude,
+    longitude: row.longitude,
+  }));
+}
+
+// Row Level Security makes this return only the signed-in user's visits
+export async function fetchVisitedCafeIds(): Promise<string[]> {
+  const { data, error } = await supabase.from('visits').select('cafe_id');
+  if (error) throw error;
+  return (data ?? []).map((row) => row.cafe_id);
+}
+
+export async function markVisited(userId: string, cafeId: string) {
+  const { error } = await supabase.from('visits').insert({ user_id: userId, cafe_id: cafeId });
+  if (error && error.code !== '23505') throw error; // 23505 = already marked
+}
+
+export async function unmarkVisited(userId: string, cafeId: string) {
+  const { error } = await supabase
+    .from('visits')
+    .delete()
+    .eq('user_id', userId)
+    .eq('cafe_id', cafeId);
+  if (error) throw error;
+}
