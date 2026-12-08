@@ -1,17 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import MapView from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CafeCard } from '../components/CafeCard';
-import { CafePin } from '../components/CafePin';
+import { CafeMarker } from '../components/CafeMarker';
 import { GatorFace } from '../components/GatorFace';
 import { useCafes } from '../hooks/useCafes';
 import { signOut } from '../services/auth';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { Cafe } from '../types/cafe';
-import { useFocusEffect } from 'expo-router';
 
 // Starting view covering Toronto and Mississauga. We never track the user's location.
 const START_REGION = {
@@ -24,10 +24,12 @@ const START_REGION = {
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
-  const { cafes, visited, loading, error, toggleVisited } = useCafes();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { cafes, visited, loading, tooFarOut, hitLimit, error, loadRegion, toggleVisited } =
+    useCafes();
+  const [selected, setSelected] = useState<Cafe | null>(null);
   const [cardHeight, setCardHeight] = useState(0);
   const [statsVersion, setStatsVersion] = useState(0);
+
   // Refresh the scorecard whenever we come back from the review screen
   useFocusEffect(
     useCallback(() => {
@@ -35,12 +37,11 @@ export default function MapScreen() {
     }, []),
   );
 
-  const selected = cafes.find((c) => c.id === selectedId) ?? null;
   // The profile and naviGator buttons sit above the popup so they stay visible
   const buttonsBottom = selected ? cardHeight + 16 : insets.bottom + 16;
 
-  const selectCafe = (cafe: Cafe) => {
-    setSelectedId(cafe.id);
+  const selectCafe = useCallback((cafe: Cafe) => {
+    setSelected(cafe);
     mapRef.current?.animateToRegion(
       {
         latitude: cafe.latitude,
@@ -50,7 +51,15 @@ export default function MapScreen() {
       },
       400,
     );
-  };
+  }, []);
+
+  const hint = tooFarOut
+    ? 'Zoom in to see cafes'
+    : hitLimit
+      ? 'Showing 250 cafes. Zoom in to see more.'
+      : loading
+        ? 'Searching this area…'
+        : null;
 
   return (
     <View style={styles.screen}>
@@ -59,21 +68,23 @@ export default function MapScreen() {
         style={StyleSheet.absoluteFill}
         initialRegion={START_REGION}
         toolbarEnabled={false}
-        onPress={() => setSelectedId(null)}
+        onMapReady={() => loadRegion(START_REGION)}
+        onRegionChangeComplete={loadRegion}
+        onPress={() => setSelected(null)}
       >
-        {cafes.map((cafe) => (
-          <Marker
-            key={cafe.id}
-            coordinate={{ latitude: cafe.latitude, longitude: cafe.longitude }}
-            anchor={{ x: 0.5, y: 1 }}
-            onPress={(e) => {
-              e.stopPropagation();
-              selectCafe(cafe);
-            }}
-          >
-            <CafePin visited={visited.has(cafe.id)} selected={cafe.id === selectedId} />
-          </Marker>
-        ))}
+        {cafes.map((cafe) => {
+          const isVisited = visited.has(cafe.id);
+          const isSelected = selected?.id === cafe.id;
+          return (
+            <CafeMarker
+              key={`${cafe.id}-${isVisited}-${isSelected}`}
+              cafe={cafe}
+              visited={isVisited}
+              selected={isSelected}
+              onPress={selectCafe}
+            />
+          );
+        })}
       </MapView>
 
       {/* Search bar (becomes functional in the search stage) */}
@@ -84,6 +95,13 @@ export default function MapScreen() {
             Enter a location
           </Text>
         </Pressable>
+        {hint ? (
+          <View style={styles.hint}>
+            <Text style={styles.hintText} maxFontSizeMultiplier={1.2}>
+              {hint}
+            </Text>
+          </View>
+        ) : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
 
@@ -112,17 +130,11 @@ export default function MapScreen() {
           key={selected.id}
           cafe={selected}
           visited={visited.has(selected.id)}
-          onToggleVisited={() => toggleVisited(selected.id)}
-          onClose={() => setSelectedId(null)}
-          onHeight={setCardHeight}
           refreshKey={statsVersion}
+          onToggleVisited={() => toggleVisited(selected.id)}
+          onClose={() => setSelected(null)}
+          onHeight={setCardHeight}
         />
-      ) : null}
-
-      {loading ? (
-        <View style={styles.loading} pointerEvents="none">
-          <ActivityIndicator size="large" color={colors.black} />
-        </View>
       ) : null}
     </View>
   );
@@ -130,7 +142,7 @@ export default function MapScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  searchWrap: { position: 'absolute', left: 16, right: 16 },
+  searchWrap: { position: 'absolute', left: 16, right: 16, alignItems: 'stretch' },
   search: {
     height: 52,
     borderRadius: 26,
@@ -146,6 +158,20 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   searchText: { fontFamily: fonts.body, fontSize: 16, color: colors.inkSoft },
+  hint: {
+    alignSelf: 'center',
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: colors.white,
+    shadowColor: colors.black,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  hintText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.black },
   error: {
     marginTop: 8,
     fontFamily: fonts.body,
@@ -170,13 +196,4 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   gatorButton: { backgroundColor: colors.latte },
-    loading: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

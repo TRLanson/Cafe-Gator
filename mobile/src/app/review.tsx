@@ -15,6 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Chip } from '../components/Chip';
 import { ChoiceChips } from '../components/ChoiceChips';
 import { FormField } from '../components/FormField';
+import { DrinksSection } from '../components/DrinksSection';
+import { MyPhotos } from '../components/MyPhotos';
 import { ScorePicker } from '../components/ScorePicker';
 import {
   CROWD,
@@ -130,6 +132,17 @@ export default function ReviewScreen() {
           </Pressable>
         </View>
 
+        <Section title="Your photos">
+            <Text style={styles.note} maxFontSizeMultiplier={1.2}>
+              Photos and drinks save as soon as you add them.
+            </Text>
+            <MyPhotos cafeId={cafeId} />
+          </Section>
+
+          <Section title="Drinks you tried">
+            <DrinksSection cafeId={cafeId} />
+        </Section>
+
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
@@ -227,6 +240,7 @@ const styles = StyleSheet.create({
   section: { marginTop: 20 },
   sectionTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.black, marginBottom: 12 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    note: { fontFamily: fonts.body, fontSize: 13, color: colors.inkSoft, marginBottom: 12 },
   footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 12, backgroundColor: colors.cream },
   error: { fontFamily: fonts.body, fontSize: 14, color: colors.red, marginBottom: 8 },
   save: {
