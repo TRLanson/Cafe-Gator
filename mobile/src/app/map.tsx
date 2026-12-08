@@ -101,6 +101,7 @@ export default function MapScreen() {
 
       {selected ? (
         <CafeCard
+          key={selected.id}
           cafe={selected}
           visited={visited.has(selected.id)}
           onToggleVisited={() => toggleVisited(selected.id)}
