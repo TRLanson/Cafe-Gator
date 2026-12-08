@@ -1,11 +1,18 @@
 import { supabase } from '../lib/supabase';
 import { Cafe } from '../types/cafe';
 
-export async function fetchCafes(): Promise<Cafe[]> {
+export type Bounds = { south: number; north: number; west: number; east: number };
+
+// Only the cafes inside the visible part of the map
+export async function fetchCafesInBounds(bounds: Bounds, limit: number): Promise<Cafe[]> {
   const { data, error } = await supabase
     .from('cafes')
     .select('id, google_place_id, name, latitude, longitude')
-    .order('name');
+    .gte('latitude', bounds.south)
+    .lte('latitude', bounds.north)
+    .gte('longitude', bounds.west)
+    .lte('longitude', bounds.east)
+    .limit(limit);
   if (error) throw error;
   return (data ?? []).map((row) => ({
     id: row.id,
