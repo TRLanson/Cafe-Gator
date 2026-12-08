@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,15 +12,18 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useCafeReviews } from '../hooks/useCafeReviews';
 import { usePlaceDetails } from '../hooks/usePlaceDetails';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { Cafe } from '../types/cafe';
 import { PhotoCarousel } from './PhotoCarousel';
+import { Scorecard } from './ScoreCard';
 
 type Props = {
   cafe: Cafe;
   visited: boolean;
+  refreshKey: number;
   onToggleVisited: () => void;
   onClose: () => void;
   onHeight: (height: number) => void;
@@ -31,10 +35,12 @@ function todayHours(lines: string[]): string | null {
   return lines[(new Date().getDay() + 6) % 7].replace(/^[^:]+:\s*/, '');
 }
 
-export function CafeCard({ cafe, visited, onToggleVisited, onClose, onHeight }: Props) {
+export function CafeCard({ cafe, visited, refreshKey, onToggleVisited, onClose, onHeight }: Props) {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const { details, loading, error } = usePlaceDetails(cafe.googlePlaceId);
+  const { stats, hasMyReview } = useCafeReviews(cafe.id, refreshKey);
   const [showAllHours, setShowAllHours] = useState(false);
   const today = details ? todayHours(details.weekdayHours) : null;
 
@@ -75,11 +81,9 @@ export function CafeCard({ cafe, visited, onToggleVisited, onClose, onHeight }: 
             <View style={styles.ratingRow}>
               <Ionicons name="star" size={18} color={colors.black} />
               <Text style={styles.ratingText} maxFontSizeMultiplier={1.2}>
-                {details.rating !== null ? details.rating.toFixed(1) : 'No Google rating yet'}
+                {details.rating !== null ? `${details.rating.toFixed(1)} on Google` : 'No Google rating yet'}
                 {details.ratingCount ? (
-                  <Text style={styles.muted}>
-                    {` (${details.ratingCount.toLocaleString()} Google reviews)`}
-                  </Text>
+                  <Text style={styles.muted}>{` (${details.ratingCount.toLocaleString()} reviews)`}</Text>
                 ) : null}
               </Text>
             </View>
@@ -118,11 +122,7 @@ export function CafeCard({ cafe, visited, onToggleVisited, onClose, onHeight }: 
                       ))
                     : null}
                 </View>
-                <Ionicons
-                  name={showAllHours ? 'chevron-up' : 'chevron-down'}
-                  size={18}
-                  color={colors.inkSoft}
-                />
+                <Ionicons name={showAllHours ? 'chevron-up' : 'chevron-down'} size={18} color={colors.inkSoft} />
               </Pressable>
             ) : (
               <View style={styles.infoRow}>
@@ -132,6 +132,11 @@ export function CafeCard({ cafe, visited, onToggleVisited, onClose, onHeight }: 
             )}
           </>
         ) : null}
+
+        <Text style={styles.sectionTitle} maxFontSizeMultiplier={1.2}>
+          Cafe Gator scorecard
+        </Text>
+        <Scorecard stats={stats} />
 
         <View style={styles.visitRow}>
           <Text style={styles.visitLabel} maxFontSizeMultiplier={1.2}>
@@ -144,6 +149,22 @@ export function CafeCard({ cafe, visited, onToggleVisited, onClose, onHeight }: 
             thumbColor={colors.white}
           />
         </View>
+
+        {visited ? (
+          <Pressable
+            onPress={() =>
+              router.push({ pathname: '/review', params: { cafeId: cafe.id, cafeName: cafe.name } })
+            }
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.rateButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.rateText} maxFontSizeMultiplier={1.2}>
+              {hasMyReview ? 'Edit your review' : 'Rate this cafe'}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text style={[styles.muted, styles.hintGap]}>Mark this cafe as visited to rate it.</Text>
+        )}
       </ScrollView>
     </View>
   );
@@ -185,6 +206,7 @@ const styles = StyleSheet.create({
   open: { fontFamily: fonts.bodyBold, color: colors.black },
   closed: { fontFamily: fonts.bodyBold, color: colors.red },
   hoursLine: { fontFamily: fonts.body, fontSize: 14, lineHeight: 22, color: colors.inkSoft },
+  sectionTitle: { fontFamily: fonts.display, fontSize: 20, color: colors.black, marginTop: 26, marginBottom: 12 },
   visitRow: {
     marginTop: 22,
     paddingTop: 18,
@@ -195,4 +217,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   visitLabel: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.black },
+  rateButton: {
+    height: 52,
+    borderRadius: 16,
+    backgroundColor: colors.black,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 16,
+  },
+  rateText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.white },
+  hintGap: { marginTop: 14 },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
 });

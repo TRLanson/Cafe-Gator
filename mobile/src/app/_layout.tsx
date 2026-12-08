@@ -29,6 +29,7 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="map" />
+        <Stack.Screen name="review" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="index" />
