@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { signOut } from '../services/auth';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { Cafe } from '../types/cafe';
+import { useFocusEffect } from 'expo-router';
 
 // Starting view covering Toronto and Mississauga. We never track the user's location.
 const START_REGION = {
@@ -26,6 +27,13 @@ export default function MapScreen() {
   const { cafes, visited, loading, error, toggleVisited } = useCafes();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [cardHeight, setCardHeight] = useState(0);
+  const [statsVersion, setStatsVersion] = useState(0);
+  // Refresh the scorecard whenever we come back from the review screen
+  useFocusEffect(
+    useCallback(() => {
+      setStatsVersion((v) => v + 1);
+    }, []),
+  );
 
   const selected = cafes.find((c) => c.id === selectedId) ?? null;
   // The profile and naviGator buttons sit above the popup so they stay visible
@@ -107,6 +115,7 @@ export default function MapScreen() {
           onToggleVisited={() => toggleVisited(selected.id)}
           onClose={() => setSelectedId(null)}
           onHeight={setCardHeight}
+          refreshKey={statsVersion}
         />
       ) : null}
 
