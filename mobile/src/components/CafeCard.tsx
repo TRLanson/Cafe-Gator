@@ -18,12 +18,16 @@ import { colors } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { Cafe } from '../types/cafe';
 import { PhotoCarousel } from './PhotoCarousel';
+import { SaveToFolder } from './SaveToFolder';
+import { Origin } from '../types/search';
+import { TravelTimes } from './TravelTimes';
 import { Scorecard } from './ScoreCard';
 
 type Props = {
   cafe: Cafe;
   visited: boolean;
   refreshKey: number;
+  origin: Origin | null;
   onToggleVisited: () => void;
   onClose: () => void;
   onHeight: (height: number) => void;
@@ -35,7 +39,15 @@ function todayHours(lines: string[]): string | null {
   return lines[(new Date().getDay() + 6) % 7].replace(/^[^:]+:\s*/, '');
 }
 
-export function CafeCard({ cafe, visited, refreshKey, onToggleVisited, onClose, onHeight }: Props) {
+export function CafeCard({
+  cafe,
+  visited,
+  refreshKey,
+  origin,
+  onToggleVisited,
+  onClose,
+  onHeight,
+}: Props) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
@@ -53,6 +65,7 @@ export function CafeCard({ cafe, visited, refreshKey, onToggleVisited, onClose, 
         <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>
           {cafe.name}
         </Text>
+        <SaveToFolder cafeId={cafe.id} />
         <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
           <Ionicons name="close" size={26} color={colors.black} />
         </Pressable>
@@ -133,6 +146,7 @@ export function CafeCard({ cafe, visited, refreshKey, onToggleVisited, onClose, 
           </>
         ) : null}
 
+        {origin ? <TravelTimes origin={origin} cafe={cafe} /> : null}
         <Text style={styles.sectionTitle} maxFontSizeMultiplier={1.2}>
           Cafe Gator scorecard
         </Text>
