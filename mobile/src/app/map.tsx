@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Circle } from 'react-native-maps';
@@ -10,7 +10,6 @@ import { GatorFace } from '../components/GatorFace';
 import { OriginMarker } from '../components/OriginMarker';
 import { SearchPanel } from '../components/SearchPanel';
 import { useCafes } from '../hooks/useCafes';
-import { signOut } from '../services/auth';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 import { Cafe } from '../types/cafe';
@@ -27,6 +26,7 @@ const START_REGION = {
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const mapRef = useRef<MapView>(null);
   const { cafes, visited, loading, tooFarOut, hitLimit, error, loadRegion, toggleVisited } =
     useCafes();
@@ -184,7 +184,7 @@ export default function MapScreen() {
       <View style={[styles.buttons, { bottom: buttonsBottom }]}>
         {/* TEMPORARY: signs out until the profile screen is built */}
         <Pressable
-          onPress={signOut}
+          onPress={() => router.push('/profile')}
           accessibilityRole="button"
           accessibilityLabel="Profile"
           style={styles.roundButton}
