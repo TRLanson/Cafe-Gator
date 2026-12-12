@@ -15,17 +15,26 @@ type Props = {
   title: string;
   initialName: string;
   submitLabel?: string;
+  requireChange?: boolean; // rename: Save stays grey until the name differs
   onSubmit: (name: string) => Promise<void>;
   onClose: () => void;
 };
 
-export function FolderNameForm({ title, initialName, submitLabel = 'Save', onSubmit, onClose }: Props) {
+export function FolderNameForm({
+  title,
+  initialName,
+  submitLabel = 'Save',
+  requireChange = false,
+  onSubmit,
+  onClose,
+}: Props) {
   const [name, setName] = useState(initialName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const unchanged = requireChange && name.trim() === initialName.trim();
   // The Save button stays grey until there is a valid name
-  const canSave = validateFolderName(name) === null && !busy;
+  const canSave = validateFolderName(name) === null && !unchanged && !busy;
 
   const submit = async () => {
     if (!canSave) return;
