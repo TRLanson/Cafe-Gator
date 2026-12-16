@@ -206,7 +206,6 @@ export default function MapScreen() {
           cafe={selected}
           visited={visited.has(selected.id)}
           refreshKey={statsVersion}
-          origin={origin}
           onToggleVisited={() => toggleVisited(selected.id)}
           onClose={() => setSelected(null)}
           onHeight={setCardHeight}
