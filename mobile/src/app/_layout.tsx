@@ -32,6 +32,7 @@ function RootNavigator() {
         <Stack.Screen name="review" options={{ presentation: 'modal' }} />
         <Stack.Screen name="profile" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="folder" />
+        <Stack.Screen name="passport" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="index" />
