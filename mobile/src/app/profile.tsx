@@ -104,6 +104,16 @@ export default function ProfileScreen() {
           </Text>
         </Pressable>
 
+        <Pressable
+          onPress={() => router.push('/passport')}
+          style={[styles.outlineButton, { marginTop: 12 }]}
+          accessibilityRole="button"
+        >
+          <Ionicons name="book-outline" size={20} color={colors.black} />
+          <Text style={styles.outlineText} maxFontSizeMultiplier={1.2}>
+            Cafe passport
+          </Text>
+        </Pressable>
         <Text style={styles.sectionTitle} maxFontSizeMultiplier={1.2}>
           Your folders
         </Text>

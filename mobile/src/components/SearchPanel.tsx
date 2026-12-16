@@ -213,7 +213,7 @@ export function SearchPanel({
           </View>
         ) : (
           <Text style={styles.muted} maxFontSizeMultiplier={1.2}>
-            Set your location to see distances, travel times, and to filter cafes by distance.
+            Set your location to see distances and to filter cafes by distance.
           </Text>
         )}
 

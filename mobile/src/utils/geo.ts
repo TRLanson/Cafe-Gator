@@ -19,13 +19,6 @@ export function formatDistance(km: number): string {
   return `${km.toFixed(1)} km`;
 }
 
-export function formatMinutes(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
-}
-
 // A box around a point, used to narrow database searches before the exact check
 export function boundsAround(center: LatLng, radiusKm: number): Bounds {
   const latDelta = radiusKm / 111;

@@ -2,6 +2,9 @@ export type PlacePhoto = { url: string; author: string | null };
 
 export type PlaceDetails = {
   address: string | null;
+  city: string | null;
+  region: string | null; // province or state, such as "ON"
+  country: string | null;
   rating: number | null;
   ratingCount: number | null;
   openNow: boolean | null;

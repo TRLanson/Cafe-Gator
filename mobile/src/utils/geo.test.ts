@@ -1,5 +1,5 @@
-import { describe, expect, it} from '@jest/globals';
-import { boundsAround, distanceKm, formatDistance, formatMinutes } from './geo';
+import { describe, expect, it } from '@jest/globals';
+import { boundsAround, distanceKm, formatDistance } from './geo';
 
 describe('distanceKm', () => {
   it('is zero for the same point', () => {
@@ -22,18 +22,6 @@ describe('formatDistance', () => {
   });
   it('uses kilometres otherwise', () => {
     expect(formatDistance(3.44)).toBe('3.4 km');
-  });
-});
-
-describe('formatMinutes', () => {
-  it('shows minutes under an hour', () => {
-    expect(formatMinutes(45)).toBe('45 min');
-  });
-  it('shows hours and minutes', () => {
-    expect(formatMinutes(95)).toBe('1 h 35 min');
-  });
-  it('drops zero minutes', () => {
-    expect(formatMinutes(120)).toBe('2 h');
   });
 });
 
