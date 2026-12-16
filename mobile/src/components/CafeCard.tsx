@@ -19,15 +19,12 @@ import { fonts } from '../theme/fonts';
 import { Cafe } from '../types/cafe';
 import { PhotoCarousel } from './PhotoCarousel';
 import { SaveToFolder } from './SaveToFolder';
-import { Origin } from '../types/search';
-import { TravelTimes } from './TravelTimes';
 import { Scorecard } from './ScoreCard';
 
 type Props = {
   cafe: Cafe;
   visited: boolean;
   refreshKey: number;
-  origin: Origin | null;
   onToggleVisited: () => void;
   onClose: () => void;
   onHeight: (height: number) => void;
@@ -43,7 +40,6 @@ export function CafeCard({
   cafe,
   visited,
   refreshKey,
-  origin,
   onToggleVisited,
   onClose,
   onHeight,
@@ -146,7 +142,6 @@ export function CafeCard({
           </>
         ) : null}
 
-        {origin ? <TravelTimes origin={origin} cafe={cafe} /> : null}
         <Text style={styles.sectionTitle} maxFontSizeMultiplier={1.2}>
           Cafe Gator scorecard
         </Text>
